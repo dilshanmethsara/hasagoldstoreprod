@@ -95,6 +95,7 @@ export interface ProductDoc {
   imageUrl?: string | null;
   priceUsd: number;
   pricePkr: number;
+  originalPricePkr?: number | null;
   bonus: number;
   isPopular: boolean;
   isBestValue: boolean;

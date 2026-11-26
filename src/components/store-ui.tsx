@@ -584,8 +584,14 @@ export function StoreFooter() {
       <div className="container footer-content">
         <div className="footer-main">
           <div className="footer-brand-section">
-            <div className="footer-brand">
-              <Brand />
+            <div className="footer-brand-row">
+              <div className="footer-brand">
+                <Brand />
+              </div>
+              <span className="footer-status-pill">
+                <span className="footer-status-dot" aria-hidden="true" />
+                Fast Delivery
+              </span>
             </div>
             <p className="footer-tagline">
               {storeSettings?.tagline || "One place. Your favorite games."}
@@ -601,31 +607,41 @@ export function StoreFooter() {
                 <Heart size={12} /> Saved favorites
               </span>
             </div>
-            <div className="footer-contact">
-              {storeSettings?.supportEmail && (
-                <a href={`mailto:${storeSettings.supportEmail}`} className="footer-contact-link">
-                  <span className="footer-contact-icon">
-                    <Mail size={13} />
-                  </span>
-                  {storeSettings.supportEmail}
-                </a>
-              )}
-              {storeSettings?.supportWhatsapp && (
-                <a
-                  href={`https://wa.me/${storeSettings.supportWhatsapp.replace(/\D/g, "")}`}
-                  className="footer-contact-link"
-                >
-                  <span className="footer-contact-icon">
-                    <MessageCircle size={13} />
-                  </span>
-                  WhatsApp Support
-                </a>
-              )}
-            </div>
+            {(storeSettings?.supportEmail || storeSettings?.supportWhatsapp) && (
+              <div className="footer-contact">
+                {storeSettings?.supportEmail && (
+                  <a href={`mailto:${storeSettings.supportEmail}`} className="footer-contact-link">
+                    <span className="footer-contact-icon">
+                      <Mail size={13} />
+                    </span>
+                    <span>{storeSettings.supportEmail}</span>
+                    <ArrowUpRight size={12} className="footer-contact-arrow" />
+                  </a>
+                )}
+                {storeSettings?.supportWhatsapp && (
+                  <a
+                    href={`https://wa.me/${storeSettings.supportWhatsapp.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="footer-contact-link footer-contact-link--wa"
+                  >
+                    <span className="footer-contact-icon">
+                      <MessageCircle size={13} />
+                    </span>
+                    <span>WhatsApp Support</span>
+                    <ArrowUpRight size={12} className="footer-contact-arrow" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
+
           <div className="footer-links-section">
             <div className="footer-link-group">
-              <h4 className="footer-link-title">Explore</h4>
+              <h4 className="footer-link-title">
+                <Gamepad2 size={13} />
+                Explore
+              </h4>
               <ul className="footer-link-list">
                 <li>
                   <Link to="/games">All Games</Link>
@@ -644,13 +660,16 @@ export function StoreFooter() {
               </ul>
             </div>
             <div className="footer-link-group">
-              <h4 className="footer-link-title">Help & Support</h4>
+              <h4 className="footer-link-title">
+                <HelpCircle size={13} />
+                Help &amp; Support
+              </h4>
               <ul className="footer-link-list">
                 <li>
                   <Link to="/how-it-works">How It Works</Link>
                 </li>
                 <li>
-                  <Link to="/support">Support & FAQ</Link>
+                  <Link to="/support">Support &amp; FAQ</Link>
                 </li>
                 <li>
                   <Link to="/status">Service Status</Link>
@@ -658,7 +677,10 @@ export function StoreFooter() {
               </ul>
             </div>
             <div className="footer-link-group">
-              <h4 className="footer-link-title">Legal</h4>
+              <h4 className="footer-link-title">
+                <ShieldCheck size={13} />
+                Legal
+              </h4>
               <ul className="footer-link-list">
                 <li>
                   <Link to="/privacy-policy">Privacy Policy</Link>
@@ -670,43 +692,52 @@ export function StoreFooter() {
             </div>
           </div>
         </div>
+
         <div className="footer-bottom">
           <div className="footer-bottom-left">
-            <span className="footer-copyright">
-              &copy; {new Date().getFullYear()} HASA GOLD STORE
-            </span>
-            <a
-              className="footer-developer"
-              href="https://wa.me/94775352074"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Chat with Pathum Software Solutions on WhatsApp (+94 77 535 2074)"
-              aria-label="Chat with Pathum Software Solutions on WhatsApp"
-            >
-              <span className="footer-developer-mark" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="12"
-                  height="12"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7A9.83 9.83 0 0 0 12.04 2Zm0 18.02h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.37c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.15.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29Z" />
-                </svg>
+            <div className="footer-bottom-meta">
+              <span className="footer-copyright">
+                &copy; {new Date().getFullYear()} HASA GOLD STORE
               </span>
-              <span className="footer-developer-text">
-                Developed by <strong>Pathum Software Solutions</strong>
-              </span>
-            </a>
+              <a
+                className="footer-developer"
+                href="https://wa.me/94775352074"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Chat with Pathum Software Solutions on WhatsApp (+94 77 535 2074)"
+                aria-label="Chat with Pathum Software Solutions on WhatsApp"
+              >
+                <span className="footer-developer-mark" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="12"
+                    height="12"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7A9.83 9.83 0 0 0 12.04 2Zm0 18.02h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.37c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.15.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29Z" />
+                  </svg>
+                </span>
+                <span className="footer-developer-text">
+                  Developed by <strong>Pathum Software Solutions</strong>
+                </span>
+              </a>
+            </div>
             <span className="footer-disclaimer">
               Eligible paid Free Fire orders are submitted to Nexaura; other games are fulfilled by
               our team. Provider acceptance is not delivery confirmation.
             </span>
           </div>
           <div className="footer-bottom-right">
-            <Link to="/privacy-policy">Privacy Policy</Link>
-            <span className="footer-separator">·</span>
-            <Link to="/refund-policy">Refund Policy</Link>
+            <span className="footer-payment-pill">
+              <Wallet size={12} /> Wallet
+            </span>
+            <span className="footer-payment-pill">
+              <Coins size={12} /> eZ Cash
+            </span>
+            <span className="footer-payment-pill">
+              <Clock3 size={12} /> Instant &amp; Manual
+            </span>
           </div>
         </div>
       </div>

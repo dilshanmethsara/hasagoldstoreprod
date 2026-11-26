@@ -135,8 +135,8 @@ function Index() {
           </div>
         </div>
       </section>
-      {/* ── Mobile Hero (≤640 px) ────────────────────────── */}
-      <section className="hero-mobile">
+      {/* ── Mobile Hero (≤640 px) — AAA Showcase ────────────────────────── */}
+      <section className="hero-mobile" aria-label="HASA GOLD STORE Mobile Hero">
         <div className="hero-mobile-media">
           <img
             className="hero-mobile-bg-image"
@@ -146,22 +146,27 @@ function Index() {
             height={450}
           />
           <div className="hero-mobile-overlay" aria-hidden="true" />
-          <div className="hero-mobile-badge-kicker">
-            <Sparkles size={11} /> HASA GOLD STORE
+          <div className="hero-mobile-hud-top">
+            <span className="hero-mobile-badge-kicker">
+              <Sparkles size={11} /> HASA GOLD
+            </span>
+            <span className="hero-mobile-live-pill">
+              <span className="hero-mobile-dot" aria-hidden="true" />
+              INSTANT
+            </span>
+          </div>
+          <div className="hero-mobile-media-caption">
+            <span className="hero-mobile-eyebrow">VERIFIED TOP-UP STORE</span>
+            <h1 className="hero-mobile-title">
+              More play.{" "}
+              <span className="hero-mobile-title-accent">More possibilities.</span>
+            </h1>
           </div>
         </div>
 
         <div className="hero-mobile-inner">
-          {/* Headline */}
-          <h1 className="hero-mobile-title">
-            More play.
-            <br />
-            <span className="hero-mobile-title-accent">More possibilities.</span>
-          </h1>
-
           <p className="hero-mobile-sub">
-            Instant, verified game top-ups and premium accounts — delivered straight to your Player
-            ID.
+            Fast, verified game top-ups and premium accounts — delivered straight to your Player ID.
           </p>
 
           {/* Primary & Secondary Action CTAs */}
@@ -178,7 +183,7 @@ function Index() {
             </Button>
           </div>
 
-          {/* Trust points strip */}
+          {/* AAA HUD Trust Strip */}
           <div className="hero-mobile-trust-grid">
             <div className="hero-mobile-trust-item">
               <ShieldCheck size={14} />

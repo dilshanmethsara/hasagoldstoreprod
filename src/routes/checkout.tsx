@@ -437,6 +437,16 @@ function CheckoutPage() {
   const pricePkr = Number(
     cartItems.reduce((sum, entry) => sum + entry.product.pricePkr * entry.quantity, 0).toFixed(2),
   );
+  const originalTotalPkr = Number(
+    cartItems
+      .reduce((sum, entry) => {
+        const orig = entry.product.originalPricePkr;
+        const unitOrig = orig && orig > entry.product.pricePkr ? orig : entry.product.pricePkr;
+        return sum + unitOrig * entry.quantity;
+      }, 0)
+      .toFixed(2),
+  );
+  const totalSavingsPkr = Math.max(0, Number((originalTotalPkr - pricePkr).toFixed(2)));
   const priceLabel = cartItems.length > 0 ? `LKR ${pricePkr.toLocaleString()}` : "—";
   const packageLabel =
     cartItems.length === 0
@@ -1374,11 +1384,23 @@ function CheckoutPage() {
                         </button>
                       </div>
                       <span className="checkout-cart-line-price">
+                        {typeof itemProd.originalPricePkr === "number" &&
+                          itemProd.originalPricePkr > itemProd.pricePkr && (
+                            <del className="checkout-cart-line-original">
+                              LKR {(itemProd.originalPricePkr * itemQty).toLocaleString()}
+                            </del>
+                          )}
                         LKR {(itemProd.pricePkr * itemQty).toLocaleString()}
                       </span>
                     </div>
                   </div>
                 ))}
+                {totalSavingsPkr > 0 && (
+                  <div className="checkout-savings-row">
+                    <span>Discount savings</span>
+                    <strong>- LKR {totalSavingsPkr.toLocaleString()}</strong>
+                  </div>
+                )}
                 <div>
                   <span>Payment method</span>
                   <span>{selectedPayment?.name ?? "Unavailable"}</span>

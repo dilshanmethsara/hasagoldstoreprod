@@ -135,6 +135,12 @@ export function GameTopUpOrder({
     (sum, entry) => sum + entry.product.pricePkr * entry.quantity,
     0,
   );
+  const totalOriginalPkr = cartEntries.reduce((sum, entry) => {
+    const orig = entry.product.originalPricePkr;
+    const unitOrig = orig && orig > entry.product.pricePkr ? orig : entry.product.pricePkr;
+    return sum + unitOrig * entry.quantity;
+  }, 0);
+  const totalSavingsPkr = Math.max(0, totalOriginalPkr - totalPricePkr);
 
   function toggleProductInCart(productId: string) {
     setCartByProduct((prev) => {
@@ -643,12 +649,23 @@ export function GameTopUpOrder({
                             isWeeklyLiteMembership ||
                             isMonthlyMembership ||
                             isDiamondPackage;
+                          const origPrice = product.originalPricePkr;
+                          const hasDiscount =
+                            typeof origPrice === "number" && origPrice > product.pricePkr && product.pricePkr > 0;
+                          const discountPercent = hasDiscount
+                            ? Math.round(((origPrice - product.pricePkr) / origPrice) * 100)
+                            : 0;
+                          const showDiscount = hasDiscount && discountPercent >= 1;
+                          const qtyMultiplier = Math.max(1, cardQty);
+                          const savingsAmount = showDiscount
+                            ? (origPrice - product.pricePkr) * qtyMultiplier
+                            : 0;
                           return (
                             <div
                               key={product.id}
                               role="button"
                               tabIndex={0}
-                              className={`topup-package-card ${isSelected ? "is-selected" : ""}`}
+                              className={`topup-package-card ${isSelected ? "is-selected" : ""} ${showDiscount ? "has-discount" : ""}`}
                               onClick={() => toggleProductInCart(product.id)}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter" || e.key === " ") {
@@ -660,6 +677,11 @@ export function GameTopUpOrder({
                             >
                               <span className="package-card-media">
                                 <span className="package-card-badges">
+                                  {showDiscount && (
+                                    <span className="package-badge-tag is-discount">
+                                      -{discountPercent}% OFF
+                                    </span>
+                                  )}
                                   {product.isPopular && (
                                     <span className="package-badge-tag is-popular">Popular</span>
                                   )}
@@ -706,8 +728,20 @@ export function GameTopUpOrder({
                                 </span>
                               </span>
                               <span className="package-price-row">
-                                <span className="package-price-main">
-                                  Rs. {(product.pricePkr * Math.max(1, cardQty)).toLocaleString()}
+                                <span className="package-price-stack">
+                                  {showDiscount && (
+                                    <span className="package-price-discount-meta">
+                                      <del className="package-price-original">
+                                        Rs. {(origPrice * qtyMultiplier).toLocaleString()}
+                                      </del>
+                                      <span className="package-save-pill">
+                                        Save Rs. {savingsAmount.toLocaleString()}
+                                      </span>
+                                    </span>
+                                  )}
+                                  <span className="package-price-main">
+                                    Rs. {(product.pricePkr * qtyMultiplier).toLocaleString()}
+                                  </span>
                                 </span>
                                 <span
                                   className="package-card-qty"
@@ -889,6 +923,12 @@ export function GameTopUpOrder({
                           `${product.amount.toLocaleString()} ${product.unitLabel || game.currency}`}
                       </span>
                       <span className="summary-cart-item-price">
+                        {typeof product.originalPricePkr === "number" &&
+                          product.originalPricePkr > product.pricePkr && (
+                            <del className="summary-cart-item-original">
+                              Rs. {(product.originalPricePkr * quantity).toLocaleString()}
+                            </del>
+                          )}
                         Rs. {(product.pricePkr * quantity).toLocaleString()}
                       </span>
                     </div>
@@ -933,6 +973,12 @@ export function GameTopUpOrder({
             </div>
 
             <div className="summary-total-divider">
+              {totalSavingsPkr > 0 && (
+                <div className="summary-savings-banner">
+                  <span>Discount applied</span>
+                  <strong>You save Rs. {totalSavingsPkr.toLocaleString()}</strong>
+                </div>
+              )}
               <div className="summary-total-row">
                 <div>
                   <div className="summary-total-label">Total</div>

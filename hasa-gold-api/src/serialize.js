@@ -68,6 +68,7 @@ export function mapProduct(row) {
     imageUrl: row.image_url ?? null,
     priceUsd: toNum(row.price_usd) ?? 0,
     pricePkr: toNum(row.price_pkr) ?? 0,
+    originalPricePkr: toNum(row.original_price_pkr) ?? null,
     bonus: toNum(row.bonus) ?? 0,
     isPopular: row.is_popular,
     isBestValue: row.is_best_value,

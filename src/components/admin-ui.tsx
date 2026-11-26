@@ -98,12 +98,12 @@ function createFormState(record: AdminRecord): AdminFormState {
       key,
       Array.isArray(value)
         ? value
-            .map((item) =>
-              item && typeof item === "object" && "label" in item && "value" in item
-                ? `${String(item["label"])}: ${String(item["value"])}`
-                : String(item),
-            )
-            .join("\n")
+          .map((item) =>
+            item && typeof item === "object" && "label" in item && "value" in item
+              ? `${String(item["label"])}: ${String(item["value"])}`
+              : String(item),
+          )
+          .join("\n")
         : typeof value === "boolean"
           ? value
           : value === null || value === undefined
@@ -427,9 +427,9 @@ function AdminProductGroups({
     games.find((game) => game.id === slug)?.name ||
     (slug
       ? slug
-          .split("-")
-          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(" ")
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ")
       : "Other packages");
 
   return (
@@ -577,8 +577,8 @@ function AdminDataPage({
     setForm(nextForm);
     setPackageGameLocked(
       collection === "products" &&
-        !record &&
-        Boolean(defaults?.["gameSlug"] || selectedPackageGame),
+      !record &&
+      Boolean(defaults?.["gameSlug"] || selectedPackageGame),
     );
     if (collection === "products" && !record && defaults?.["gameSlug"]) {
       setSelectedPackageGame(String(defaults["gameSlug"]));
@@ -659,6 +659,11 @@ function AdminDataPage({
         setFormError("Enter the LKR price customers should pay. It must be greater than 0.");
         return;
       }
+      const rawOriginal = formNumber(form, "originalPricePkr");
+      if (formText(form, "originalPricePkr").trim() && (!Number.isFinite(rawOriginal) || rawOriginal <= pricePkr)) {
+        setFormError("Original price (LKR) must be higher than the selling Price (LKR), or leave it blank.");
+        return;
+      }
     }
     const displayOrder = formNumber(form, "displayOrder");
     const common = {
@@ -668,68 +673,73 @@ function AdminDataPage({
     const record =
       collection === "games"
         ? {
-            slug: formText(form, "slug"),
-            name: formText(form, "name"),
-            currency: formText(form, "currency"),
-            tone: formText(form, "tone"),
-            icon: formText(form, "icon"),
-            artworkKey: formText(form, "artworkKey"),
-            imageUrl: formText(form, "imageUrl") || null,
-            description: formText(form, "description"),
-            serverOptions: splitFormLines(formText(form, "serverOptions")),
-            ...common,
-          }
+          slug: formText(form, "slug"),
+          name: formText(form, "name"),
+          currency: formText(form, "currency"),
+          tone: formText(form, "tone"),
+          icon: formText(form, "icon"),
+          artworkKey: formText(form, "artworkKey"),
+          imageUrl: formText(form, "imageUrl") || null,
+          description: formText(form, "description"),
+          serverOptions: splitFormLines(formText(form, "serverOptions")),
+          ...common,
+        }
         : collection === "products"
           ? {
-              id: formText(form, "id"),
-              gameSlug: formText(form, "gameSlug"),
-              nexauraProductId: formText(form, "nexauraProductId").trim(),
-              category: formText(form, "category"),
-              // Hidden catalog fields keep their stored values so order creation and
-              // provider submissions stay valid. They are no longer edited in the UI.
-              amount: formNumber(form, "amount") > 0 ? formNumber(form, "amount") : 1,
-              unitLabel: formText(form, "unitLabel"),
-              name: formText(form, "name"),
-              imageUrl: formText(form, "imageUrl") || null,
-              priceUsd: Number.isFinite(formNumber(form, "priceUsd"))
-                ? formNumber(form, "priceUsd")
-                : 0,
-              pricePkr: formNumber(form, "pricePkr"),
-              bonus: Number.isFinite(formNumber(form, "bonus")) ? formNumber(form, "bonus") : 0,
-              isPopular: formBoolean(form, "isPopular"),
-              isBestValue: formBoolean(form, "isBestValue"),
-              isVip: formBoolean(form, "isVip"),
-              ...common,
-            }
+            id: formText(form, "id"),
+            gameSlug: formText(form, "gameSlug"),
+            nexauraProductId: formText(form, "nexauraProductId").trim(),
+            category: formText(form, "category"),
+            // Hidden catalog fields keep their stored values so order creation and
+            // provider submissions stay valid. They are no longer edited in the UI.
+            amount: formNumber(form, "amount") > 0 ? formNumber(form, "amount") : 1,
+            unitLabel: formText(form, "unitLabel"),
+            name: formText(form, "name"),
+            imageUrl: formText(form, "imageUrl") || null,
+            priceUsd: Number.isFinite(formNumber(form, "priceUsd"))
+              ? formNumber(form, "priceUsd")
+              : 0,
+            pricePkr: formNumber(form, "pricePkr"),
+            originalPricePkr:
+              Number.isFinite(formNumber(form, "originalPricePkr")) &&
+                formNumber(form, "originalPricePkr") > formNumber(form, "pricePkr")
+                ? formNumber(form, "originalPricePkr")
+                : null,
+            bonus: Number.isFinite(formNumber(form, "bonus")) ? formNumber(form, "bonus") : 0,
+            isPopular: formBoolean(form, "isPopular"),
+            isBestValue: formBoolean(form, "isBestValue"),
+            isVip: formBoolean(form, "isVip"),
+            ...common,
+          }
           : {
-              id: formText(form, "id"),
-              gameId: formText(form, "gameId"),
-              gameName: formText(form, "gameName"),
-              title: formText(form, "title"),
-              tagline: formText(form, "tagline"),
-              priceUsd: formNumber(form, "priceUsd"),
-              pricePkr: formNumber(form, "pricePkr"),
-              priceSample: formText(form, "priceSample"),
-              level: formNumber(form, "level"),
-              rank: formText(form, "rank"),
-              server: formText(form, "server"),
-              loginType: formText(form, "loginType"),
-              artworkKey: formText(form, "artworkKey"),
-              tone: formText(form, "tone"),
-              verified: false,
-              status: formText(form, "status"),
-              badges: splitFormLines(formText(form, "badges")),
-              inventoryHighlights: splitFormLines(formText(form, "inventoryHighlights")),
-              description: formText(form, "description"),
-              features: splitFormLines(formText(form, "features")).map((line) => {
-                const separator = line.indexOf(":");
-                return {
-                  label: separator < 0 ? line : line.slice(0, separator).trim(),
-                  value: separator < 0 ? "" : line.slice(separator + 1).trim(),
-                };
-              }),
-              ...common,
-            };
+            id: formText(form, "id"),
+            gameId: formText(form, "gameId"),
+            gameName: formText(form, "gameName"),
+            title: formText(form, "title"),
+            tagline: formText(form, "tagline"),
+            priceUsd: formNumber(form, "priceUsd"),
+            pricePkr: formNumber(form, "pricePkr"),
+            priceSample: formText(form, "priceSample"),
+            level: formNumber(form, "level"),
+            rank: formText(form, "rank"),
+            server: formText(form, "server"),
+            loginType: formText(form, "loginType"),
+            artworkKey: formText(form, "artworkKey"),
+            tone: formText(form, "tone"),
+            verified: false,
+            status: formText(form, "status"),
+            badges: splitFormLines(formText(form, "badges")),
+            inventoryHighlights: splitFormLines(formText(form, "inventoryHighlights")),
+            description: formText(form, "description"),
+            features: splitFormLines(formText(form, "features")).map((line) => {
+              const separator = line.indexOf(":");
+              return {
+                label: separator < 0 ? line : line.slice(0, separator).trim(),
+                value: separator < 0 ? "" : line.slice(separator + 1).trim(),
+              };
+            }),
+            ...common,
+          };
     setSaving(true);
     setError(null);
     try {
@@ -857,22 +867,22 @@ function AdminDataPage({
   const visibleRecords =
     collection === "products"
       ? records.filter((record) => {
-          if (selectedPackageGame && record["gameSlug"] !== selectedPackageGame) return false;
-          const archived = record["active"] === false;
-          if (packageStatus === "active" && archived) return false;
-          if (packageStatus === "archived" && !archived) return false;
-          if (!packageQueryValue) return true;
-          return [
-            record["name"],
-            record["unitLabel"],
-            record["category"],
-            record["gameSlug"],
-            record.id,
-          ]
-            .map((value) => String(value ?? "").toLowerCase())
-            .join(" ")
-            .includes(packageQueryValue);
-        })
+        if (selectedPackageGame && record["gameSlug"] !== selectedPackageGame) return false;
+        const archived = record["active"] === false;
+        if (packageStatus === "active" && archived) return false;
+        if (packageStatus === "archived" && !archived) return false;
+        if (!packageQueryValue) return true;
+        return [
+          record["name"],
+          record["unitLabel"],
+          record["category"],
+          record["gameSlug"],
+          record.id,
+        ]
+          .map((value) => String(value ?? "").toLowerCase())
+          .join(" ")
+          .includes(packageQueryValue);
+      })
       : records;
   const gameOptions: Array<[string, string]> = [
     ["", "Choose a game"],
@@ -885,17 +895,17 @@ function AdminDataPage({
   const productGroups =
     collection === "products"
       ? Array.from(
-          visibleRecords.reduce<Map<string, AdminRecord[]>>((groups, record) => {
-            const gameSlug =
-              typeof record["gameSlug"] === "string" && record["gameSlug"].trim()
-                ? record["gameSlug"].trim()
-                : "";
-            const group = groups.get(gameSlug) ?? [];
-            group.push(record);
-            groups.set(gameSlug, group);
-            return groups;
-          }, new Map()),
-        ).sort(([slugA], [slugB]) => slugA.localeCompare(slugB))
+        visibleRecords.reduce<Map<string, AdminRecord[]>>((groups, record) => {
+          const gameSlug =
+            typeof record["gameSlug"] === "string" && record["gameSlug"].trim()
+              ? record["gameSlug"].trim()
+              : "";
+          const group = groups.get(gameSlug) ?? [];
+          group.push(record);
+          groups.set(gameSlug, group);
+          return groups;
+        }, new Map()),
+      ).sort(([slugA], [slugB]) => slugA.localeCompare(slugB))
       : null;
   const renderRowActions = (record: AdminRecord) =>
     readOnly ? null : (
@@ -933,6 +943,12 @@ function AdminDataPage({
     if (record["isPopular"] === true) badges.push({ label: "Popular", className: "is-popular" });
     if (record["isBestValue"] === true) badges.push({ label: "Best value", className: "is-value" });
     if (record["isVip"] === true) badges.push({ label: "VIP", className: "is-vip" });
+    const recPrice = Number(record["pricePkr"] ?? 0);
+    const recOrig = Number(record["originalPricePkr"] ?? 0);
+    if (recOrig > recPrice && recPrice > 0) {
+      const pct = Math.round(((recOrig - recPrice) / recOrig) * 100);
+      if (pct >= 1) badges.push({ label: `-${pct}% OFF`, className: "is-value" });
+    }
     const archived = record["active"] === false;
     const title =
       String(record["name"] ?? "").trim() || String(record["unitLabel"] ?? "").trim() || record.id;
@@ -994,9 +1010,9 @@ function AdminDataPage({
           <p className="admin-record-title">
             {String(
               record["name"] ??
-                record["title"] ??
-                record["packageName"] ??
-                (collection === "wallet_deposits" ? "eZ Cash deposit" : record.id),
+              record["title"] ??
+              record["packageName"] ??
+              (collection === "wallet_deposits" ? "eZ Cash deposit" : record.id),
             )}
           </p>
           <p className="admin-record-meta">
@@ -1013,23 +1029,22 @@ function AdminDataPage({
                 <span>·</span>
                 {String(
                   record["gameName"] ??
-                    record["gameSlug"] ??
-                    record["customerEmail"] ??
-                    record["method"] ??
-                    "",
+                  record["gameSlug"] ??
+                  record["customerEmail"] ??
+                  record["method"] ??
+                  "",
                 )}
               </>
             )}
           </p>
         </div>
         <span
-          className={`admin-status-pill ${
-            record["active"] === false || record["status"] === "failed"
+          className={`admin-status-pill ${record["active"] === false || record["status"] === "failed"
               ? "is-muted"
               : record["status"] === "credited" || record["status"] === "delivered"
                 ? "is-success"
                 : "is-pending"
-          }`}
+            }`}
         >
           <i />
           {record["active"] === false ? "Archived" : String(record["status"] ?? "Active")}
@@ -1287,11 +1302,30 @@ function AdminDataPage({
                 <div className="admin-package-preview-foot">
                   <span className="admin-package-preview-price">
                     <small>LKR</small> {formatAmount(formText(form, "pricePkr"))}
+                    {Number(formText(form, "originalPricePkr")) > Number(formText(form, "pricePkr")) &&
+                      Number(formText(form, "pricePkr")) > 0 && (
+                        <del style={{ marginLeft: 6, opacity: 0.55, fontSize: "0.78em" }}>
+                          {formatAmount(formText(form, "originalPricePkr"))}
+                        </del>
+                      )}
                   </span>
                   <div className="admin-package-badges">
                     <span className="admin-package-preview-unit">
                       {formText(form, "unitLabel").trim() || "Unit label"}
                     </span>
+                    {Number(formText(form, "originalPricePkr")) > Number(formText(form, "pricePkr")) &&
+                      Number(formText(form, "pricePkr")) > 0 && (
+                        <span className="admin-package-badge is-value">
+                          -
+                          {Math.round(
+                            ((Number(formText(form, "originalPricePkr")) -
+                              Number(formText(form, "pricePkr"))) /
+                              Number(formText(form, "originalPricePkr"))) *
+                            100,
+                          )}
+                          % OFF
+                        </span>
+                      )}
                     {formBoolean(form, "isPopular") && (
                       <span className="admin-package-badge is-popular">Popular</span>
                     )}
@@ -1509,7 +1543,14 @@ function AdminDataPage({
                     "pricePkr",
                     "Price (LKR)",
                     "e.g. 1900",
-                    "The only price customers see. It is charged from the wallet or by eZ Cash.",
+                    "The discounted/selling price customers pay via wallet or eZ Cash.",
+                    "0.01",
+                  )}
+                  {numberField(
+                    "originalPricePkr",
+                    "Original Price (LKR) — Optional",
+                    "e.g. 2400",
+                    "Set higher than Price (LKR) to show a strikethrough price & % OFF badge. Leave blank for no discount.",
                     "0.01",
                   )}
                   {numberField(
@@ -1919,10 +1960,10 @@ function AdminUsersPage() {
     providerFilter === "all"
       ? users
       : users.filter((user) =>
-          providerFilter === "google"
-            ? user.providers.includes("google.com")
-            : !user.providers.includes("google.com"),
-        );
+        providerFilter === "google"
+          ? user.providers.includes("google.com")
+          : !user.providers.includes("google.com"),
+      );
 
   return (
     <AdminShell
@@ -2579,10 +2620,10 @@ function AdminOrdersPage() {
         current.map((order) =>
           order.id === orderId
             ? {
-                ...order,
-                status: draft.status,
-                paymentStatus: draft.paymentStatus,
-              }
+              ...order,
+              status: draft.status,
+              paymentStatus: draft.paymentStatus,
+            }
             : order,
         ),
       );
@@ -3249,10 +3290,10 @@ export function AdminPaymentMethods() {
       const parsed = parsePaymentMethods(settings?.["paymentMethods"]).map((method) =>
         method.id === "ezcash"
           ? {
-              ...method,
-              accountName: method.accountName?.trim() || legacyEzcashName,
-              accountNumber: method.accountNumber?.trim() || legacyEzcashNumber,
-            }
+            ...method,
+            accountName: method.accountName?.trim() || legacyEzcashName,
+            accountNumber: method.accountNumber?.trim() || legacyEzcashNumber,
+          }
           : method,
       );
       setMethods(toEditablePaymentMethods(parsed));
@@ -3806,14 +3847,14 @@ function AdminSettingsPage({ mode }: { mode: "settings" | "faqs" }) {
         setFaqItems(
           Array.isArray(items)
             ? items.filter(
-                (item): item is { question: string; answer: string } =>
-                  !!item &&
-                  typeof item === "object" &&
-                  "question" in item &&
-                  typeof item["question"] === "string" &&
-                  "answer" in item &&
-                  typeof item["answer"] === "string",
-              )
+              (item): item is { question: string; answer: string } =>
+                !!item &&
+                typeof item === "object" &&
+                "question" in item &&
+                typeof item["question"] === "string" &&
+                "answer" in item &&
+                typeof item["answer"] === "string",
+            )
             : [],
         );
         return;
@@ -3836,18 +3877,18 @@ function AdminSettingsPage({ mode }: { mode: "settings" | "faqs" }) {
       mode === "faqs"
         ? { items: faqItems }
         : {
-            storeName: formText(form, "storeName"),
-            tagline: formText(form, "tagline"),
-            supportEmail: formText(form, "supportEmail"),
-            supportWhatsapp: formText(form, "supportWhatsapp"),
-            paymentEzcashNumber: formText(form, "paymentEzcashNumber"),
-            paymentEzcashName: formText(form, "paymentEzcashName"),
-            currency: "LKR",
-            bannerEnabled: formBoolean(form, "bannerEnabled"),
-            maintenanceMode: formBoolean(form, "maintenanceMode"),
-            maintenanceTitle: formText(form, "maintenanceTitle"),
-            maintenanceMessage: formText(form, "maintenanceMessage"),
-          };
+          storeName: formText(form, "storeName"),
+          tagline: formText(form, "tagline"),
+          supportEmail: formText(form, "supportEmail"),
+          supportWhatsapp: formText(form, "supportWhatsapp"),
+          paymentEzcashNumber: formText(form, "paymentEzcashNumber"),
+          paymentEzcashName: formText(form, "paymentEzcashName"),
+          currency: "LKR",
+          bannerEnabled: formBoolean(form, "bannerEnabled"),
+          maintenanceMode: formBoolean(form, "maintenanceMode"),
+          maintenanceTitle: formText(form, "maintenanceTitle"),
+          maintenanceMessage: formText(form, "maintenanceMessage"),
+        };
     setError(null);
     setSaving(true);
     try {

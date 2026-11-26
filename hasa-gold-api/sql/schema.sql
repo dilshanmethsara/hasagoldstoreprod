@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS products (
   image_url          text,
   price_usd          numeric(18,2) NOT NULL,
   price_pkr          numeric(18,2) NOT NULL,   -- holds LKR (legacy name preserved)
+  original_price_pkr numeric(18,2),            -- optional pre-discount LKR price
   bonus              numeric(18,2) NOT NULL DEFAULT 0,
   is_popular         boolean NOT NULL DEFAULT false,
   is_best_value      boolean NOT NULL DEFAULT false,

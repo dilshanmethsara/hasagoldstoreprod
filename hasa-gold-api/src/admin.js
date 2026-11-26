@@ -161,6 +161,7 @@ const ProductInput = z.strictObject({
   imageUrl: z.string().trim().max(1000).optional().nullable(),
   priceUsd: z.number().min(0).finite(),
   pricePkr: z.number().min(0).finite(),
+  originalPricePkr: z.number().min(0).finite().nullable().optional(),
   bonus: z.number().min(0).finite(),
   isPopular: z.boolean(),
   isBestValue: z.boolean(),
@@ -451,11 +452,11 @@ export const listCollection = asyncRoute(async (req, res) => {
   const nextPageToken =
     rows.length === pageSize && last
       ? Buffer.from(
-          JSON.stringify({
-            id: lastId,
-            value: lastSortValue,
-          }),
-        ).toString("base64url")
+        JSON.stringify({
+          id: lastId,
+          value: lastSortValue,
+        }),
+      ).toString("base64url")
       : null;
 
   res.json({
@@ -527,13 +528,17 @@ export const saveRecord = asyncRoute(async (req, res) => {
     const game = await db.query("SELECT 1 FROM games WHERE slug = $1", [d.gameSlug]);
     if (game.rows.length === 0)
       throw new ApiError(400, "Select an existing game from the catalog.", "game_not_found");
+    const originalPricePkr =
+      typeof d.originalPricePkr === "number" && d.originalPricePkr > d.pricePkr
+        ? d.originalPricePkr
+        : null;
     await db.query(
-      `INSERT INTO products (id, game_slug, nexaura_product_id, category, amount, unit_label, name, image_url, price_usd, price_pkr, bonus, is_popular, is_best_value, is_vip, active, display_order, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16, now())
+      `INSERT INTO products (id, game_slug, nexaura_product_id, category, amount, unit_label, name, image_url, price_usd, price_pkr, original_price_pkr, bonus, is_popular, is_best_value, is_vip, active, display_order, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17, now())
        ON CONFLICT (id) DO UPDATE SET
          game_slug = EXCLUDED.game_slug, nexaura_product_id = EXCLUDED.nexaura_product_id, category = EXCLUDED.category,
          amount = EXCLUDED.amount, unit_label = EXCLUDED.unit_label, name = EXCLUDED.name, image_url = EXCLUDED.image_url,
-         price_usd = EXCLUDED.price_usd, price_pkr = EXCLUDED.price_pkr, bonus = EXCLUDED.bonus,
+         price_usd = EXCLUDED.price_usd, price_pkr = EXCLUDED.price_pkr, original_price_pkr = EXCLUDED.original_price_pkr, bonus = EXCLUDED.bonus,
          is_popular = EXCLUDED.is_popular, is_best_value = EXCLUDED.is_best_value, is_vip = EXCLUDED.is_vip,
          active = EXCLUDED.active, display_order = EXCLUDED.display_order, updated_at = now()`,
       [
@@ -547,6 +552,7 @@ export const saveRecord = asyncRoute(async (req, res) => {
         d.imageUrl ?? null,
         d.priceUsd,
         d.pricePkr,
+        originalPricePkr,
         d.bonus,
         d.isPopular,
         d.isBestValue,
