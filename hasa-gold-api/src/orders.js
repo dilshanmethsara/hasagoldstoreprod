@@ -11,6 +11,7 @@ import {
 } from "./validation.js";
 import { mapOrder, mapProduct, mapGame, mapStoreSettings, toNum } from "./serialize.js";
 import { submitFreeFireTopup } from "./topups.js";
+import { notifyAdminNewOrder } from "./ntfy.js";
 
 const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 function genOrderId() {
@@ -292,8 +293,12 @@ export function createOrderHandler() {
       topup = await submitFreeFireTopup(orderId);
     }
     const saved = await db.query("SELECT * FROM orders WHERE order_id = $1", [orderId]);
+    const mappedOrder = mapOrder(saved.rows[0]);
+    if (!duplicate) {
+      void notifyAdminNewOrder(mappedOrder);
+    }
     res.status(duplicate ? 200 : 201).json({
-      order: mapOrder(saved.rows[0]),
+      order: mappedOrder,
       duplicate,
       ...(topup ? { topup } : {}),
     });

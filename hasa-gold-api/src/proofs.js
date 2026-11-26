@@ -7,6 +7,8 @@
  */
 import { ApiError, asyncRoute } from "./errors.js";
 import { db } from "./db.js";
+import { mapOrder } from "./serialize.js";
+import { notifyAdminPaymentProof } from "./ntfy.js";
 
 function getSupabaseConfig() {
   const url = process.env.SUPABASE_URL?.trim();
@@ -175,6 +177,7 @@ export const submitProof = asyncRoute(async (req, res) => {
       WHERE order_id = $4`,
     [storagePath, contentType, fileName, orderId],
   );
+  void notifyAdminPaymentProof(mapOrder(rows[0]));
   res.json({ orderId, status: "payment_review", paymentStatus: "proof_submitted" });
 });
 
