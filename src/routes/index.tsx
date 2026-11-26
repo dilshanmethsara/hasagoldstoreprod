@@ -137,21 +137,21 @@ function Index() {
       </section>
       {/* ── Mobile Hero (≤640 px) ────────────────────────── */}
       <section className="hero-mobile">
-        <div className="hero-mobile-bg-glow" aria-hidden="true" />
-        <img
-          className="hero-mobile-bg-image"
-          src={hero}
-          alt="Gaming esports hero banner"
-          width={800}
-          height={600}
-        />
-        <div className="hero-mobile-overlay" aria-hidden="true" />
-
-        <div className="hero-mobile-inner">
+        <div className="hero-mobile-media">
+          <img
+            className="hero-mobile-bg-image"
+            src={hero}
+            alt="Gaming esports hero banner"
+            width={800}
+            height={450}
+          />
+          <div className="hero-mobile-overlay" aria-hidden="true" />
           <div className="hero-mobile-badge-kicker">
             <Sparkles size={11} /> HASA GOLD STORE
           </div>
+        </div>
 
+        <div className="hero-mobile-inner">
           {/* Headline */}
           <h1 className="hero-mobile-title">
             More play.
@@ -160,10 +160,11 @@ function Index() {
           </h1>
 
           <p className="hero-mobile-sub">
-            Instant, verified game top-ups and premium accounts — delivered straight to your Player ID.
+            Instant, verified game top-ups and premium accounts — delivered straight to your Player
+            ID.
           </p>
 
-          {/* Primary & Secondary Action CTAs side-by-side or stacked cleanly */}
+          {/* Primary & Secondary Action CTAs */}
           <div className="hero-mobile-actions">
             <Button asChild size="lg" className="hero-mobile-btn-primary">
               <Link to="/games">
@@ -177,7 +178,7 @@ function Index() {
             </Button>
           </div>
 
-          {/* Trust points grid */}
+          {/* Trust points strip */}
           <div className="hero-mobile-trust-grid">
             <div className="hero-mobile-trust-item">
               <ShieldCheck size={14} />
@@ -185,11 +186,11 @@ function Index() {
             </div>
             <div className="hero-mobile-trust-item">
               <BadgeCheck size={14} />
-              <span>Manual payment review</span>
+              <span>Manual Review</span>
             </div>
             <div className="hero-mobile-trust-item">
               <Zap size={14} />
-              <span>Secure eZ Cash</span>
+              <span>eZ Cash Ready</span>
             </div>
           </div>
         </div>

@@ -1065,24 +1065,33 @@
   display: none;
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #090d16;
-  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  border-radius: 22px;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: #070b14;
+  box-shadow:
+    0 20px 44px -16px rgba(0, 0, 0, 0.72),
+    0 0 30px -14px rgba(37, 99, 235, 0.25);
   isolation: isolate;
-  margin-top: 16px;
+  margin-top: 14px;
+}
+
+.hero-mobile-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #050810;
 }
 
 .hero-mobile-bg-image {
   position: absolute;
-  top: 0;
-  right: 0;
+  inset: 0;
   width: 100%;
-  height: 260px;
+  height: 100%;
   object-fit: cover;
-  object-position: center top;
-  opacity: 0.78;
-  filter: contrast(1.08) saturate(1.12);
+  object-position: center center;
+  opacity: 1;
+  filter: contrast(1.06) saturate(1.1);
   pointer-events: none;
   z-index: 0;
 }
@@ -1094,23 +1103,28 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(9, 13, 22, 0.18) 0%,
-    rgba(9, 13, 22, 0.72) 190px,
-    #090d16 100%
+    rgba(7, 11, 20, 0.12) 0%,
+    rgba(7, 11, 20, 0.25) 55%,
+    #070b14 100%
   );
 }
 
-.hero-mobile-bg-glow {
+.hero-mobile-media .hero-mobile-badge-kicker {
   position: absolute;
-  top: -40px;
-  left: -40px;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(234, 179, 8, 0.28), transparent 70%);
-  filter: blur(40px);
-  pointer-events: none;
-  z-index: 1;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .hero-mobile-inner {
@@ -1118,7 +1132,8 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  padding: 20px 18px 22px;
+  padding: 6px 18px 20px;
+  margin-top: -14px;
 }
 
 .hero-mobile-top {
@@ -25156,6 +25171,10 @@ html.dark .leaderboard-page {
   .hero-mobile {
     display: block;
   }
+
+  .feature-row {
+    display: none;
+  }
 }
 
 .hero .hero-eyebrow {
@@ -25279,22 +25298,28 @@ html:not(.dark) .hero-cta-outline:hover {
 /* Light mode mobile hero overrides */
 html:not(.dark) .hero-mobile {
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.14);
 }
 
 html:not(.dark) .hero-mobile-bg-image {
-  opacity: 0.78;
-  filter: contrast(1.05) saturate(1.08);
+  opacity: 1;
+  filter: contrast(1.04) saturate(1.06);
 }
 
 html:not(.dark) .hero-mobile-overlay {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.15) 0%,
-    rgba(255, 255, 255, 0.84) 185px,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.2) 60%,
     #ffffff 100%
   );
+}
+
+html:not(.dark) .hero-mobile-media .hero-mobile-badge-kicker {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(37, 99, 235, 0.24);
+  color: #0f172a;
 }
 
 html:not(.dark) .hero-mobile-badge-kicker {
