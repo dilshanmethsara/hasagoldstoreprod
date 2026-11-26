@@ -20,6 +20,8 @@ import {
   CreditCard,
   AlertTriangle,
   RotateCcw,
+  Minus,
+  Plus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -316,13 +318,19 @@ function NexauraWaitSheet({
 }
 
 export const Route = createFileRoute("/checkout")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    game: (search["game"] as string) || "free-fire",
-    productId: (search["productId"] as string) || "",
-    uid: (search["uid"] as string) || "",
-    server: (search["server"] as string) || "",
-    method: (search["method"] as string) || "wallet",
-  }),
+  validateSearch: (search: Record<string, unknown>) => {
+    const rawQty = Number(search["qty"]);
+    const qty = Number.isInteger(rawQty) && rawQty >= 1 && rawQty <= 20 ? rawQty : 1;
+    return {
+      game: (search["game"] as string) || "free-fire",
+      productId: (search["productId"] as string) || "",
+      qty,
+      items: (search["items"] as string) || "",
+      uid: (search["uid"] as string) || "",
+      server: (search["server"] as string) || "",
+      method: (search["method"] as string) || "wallet",
+    };
+  },
   head: () =>
     pageHead("Checkout", "Review your top-up and confirm your HASA GOLD STORE order.", {
       noIndex: true,
@@ -384,14 +392,58 @@ function CheckoutPage() {
     isLoading: productsLoading,
     error: productsError,
   } = useProducts(searchParams.game);
-  const product = products?.find((p) => p.id === searchParams.productId);
+
+  const [cartQuantities, setCartQuantities] = useState<Record<string, number>>(() => {
+    const parsed: Record<string, number> = {};
+    if (searchParams.items) {
+      for (const part of searchParams.items.split(",")) {
+        const [id, rawQ] = part.split(":");
+        const q = Number.parseInt(rawQ ?? "1", 10);
+        if (id && Number.isInteger(q) && q >= 1 && q <= 20) {
+          parsed[id] = q;
+        }
+      }
+    }
+    if (Object.keys(parsed).length === 0 && searchParams.productId) {
+      parsed[searchParams.productId] = searchParams.qty;
+    }
+    return parsed;
+  });
+
+  const cartItems = (products ?? [])
+    .filter((p) => (cartQuantities[p.id] ?? 0) > 0)
+    .map((p) => ({
+      product: p,
+      quantity: Math.max(1, Math.min(20, cartQuantities[p.id] ?? 1)),
+    }));
+  const product = cartItems[0]?.product;
+
+  function updateCheckoutQty(productId: string, delta: number) {
+    setCartQuantities((prev) => {
+      const current = prev[productId] ?? 1;
+      const next = current + delta;
+      const copy = { ...prev };
+      if (next <= 0) {
+        if (Object.keys(copy).length <= 1) return prev;
+        delete copy[productId];
+      } else {
+        copy[productId] = Math.min(20, next);
+      }
+      return copy;
+    });
+  }
 
   // Prices come from the trusted Firestore product snapshot
-  const pricePkr = product?.pricePkr ?? 0;
-  const priceLabel = product ? `LKR ${pricePkr.toLocaleString()}` : "—";
-  const packageLabel = product
-    ? product.name?.trim() || `${product.amount.toLocaleString()} ${product.unitLabel}`
-    : "No package selected";
+  const pricePkr = Number(
+    cartItems.reduce((sum, entry) => sum + entry.product.pricePkr * entry.quantity, 0).toFixed(2),
+  );
+  const priceLabel = cartItems.length > 0 ? `LKR ${pricePkr.toLocaleString()}` : "—";
+  const packageLabel =
+    cartItems.length === 0
+      ? "No package selected"
+      : cartItems.length === 1
+        ? `${cartItems[0].product.name?.trim() || `${cartItems[0].product.amount.toLocaleString()} ${cartItems[0].product.unitLabel}`}${cartItems[0].quantity > 1 ? ` × ${cartItems[0].quantity}` : ""}`
+        : `${cartItems[0].product.name?.trim() || `${cartItems[0].product.amount.toLocaleString()} ${cartItems[0].product.unitLabel}`} + ${cartItems.length - 1} more`;
 
   const [processingOrder, setProcessingOrder] = useState(false);
   const [proofUploading, setProofUploading] = useState(false);
@@ -681,13 +733,19 @@ function CheckoutPage() {
     try {
       // Use a deterministic idempotency key based on the order parameters
       // so a double-click or page refresh cannot place a duplicate order.
-      const idempotencyKey = `checkout-${uid}-${product.id}-${playerId}-${paymentMethod}-${Date.now()}`;
+      const itemsSignature = cartItems.map((i) => `${i.product.id}x${i.quantity}`).join("_");
+      const idempotencyKey = `checkout-${uid}-${itemsSignature}-${playerId}-${paymentMethod}-${Date.now()}`;
       const result = await createApiOrder(
         {
-          productId: product.id,
+          productId: cartItems[0].product.id,
           playerId,
           server,
           paymentMethod: paymentMethod as "wallet" | "ezcash",
+          quantity: cartItems[0].quantity,
+          items: cartItems.map((entry) => ({
+            productId: entry.product.id,
+            quantity: entry.quantity,
+          })),
         },
         idempotencyKey,
       );
@@ -1287,10 +1345,40 @@ function CheckoutPage() {
               </div>
 
               <div className="checkout-breakdown">
-                <div>
-                  <span>Package price</span>
-                  <span>{priceLabel}</span>
-                </div>
+                {cartItems.map(({ product: itemProd, quantity: itemQty }) => (
+                  <div key={itemProd.id} className="checkout-qty-row">
+                    <span>
+                      {itemProd.name?.trim() ||
+                        `${itemProd.amount.toLocaleString()} ${itemProd.unitLabel}`}
+                    </span>
+                    <div className="checkout-cart-item-right">
+                      <div className="qty-stepper" role="group" aria-label={`Quantity for ${itemProd.name}`}>
+                        <button
+                          type="button"
+                          className="qty-stepper-btn"
+                          onClick={() => updateCheckoutQty(itemProd.id, -1)}
+                          disabled={(itemQty <= 1 && cartItems.length <= 1) || processingOrder}
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus size={13} />
+                        </button>
+                        <span className="qty-stepper-val">{itemQty}</span>
+                        <button
+                          type="button"
+                          className="qty-stepper-btn"
+                          onClick={() => updateCheckoutQty(itemProd.id, 1)}
+                          disabled={itemQty >= 20 || processingOrder}
+                          aria-label="Increase quantity"
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </div>
+                      <span className="checkout-cart-line-price">
+                        LKR {(itemProd.pricePkr * itemQty).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                ))}
                 <div>
                   <span>Payment method</span>
                   <span>{selectedPayment?.name ?? "Unavailable"}</span>

@@ -354,17 +354,17 @@ export function DashboardOrders() {
             orderId,
             result
               ? {
-                  status: result.status,
-                  note: result.note,
-                  issueType: result.issueType ?? null,
-                  providerOrderId: result.orderId ?? null,
-                }
+                status: result.status,
+                note: result.note,
+                issueType: result.issueType ?? null,
+                providerOrderId: result.orderId ?? null,
+              }
               : {
-                  status: current[orderId]?.status ?? "processing",
-                  note: current[orderId]?.note ?? null,
-                  issueType: current[orderId]?.issueType ?? null,
-                  ...(error ? { error } : {}),
-                },
+                status: current[orderId]?.status ?? "processing",
+                note: current[orderId]?.note ?? null,
+                issueType: current[orderId]?.issueType ?? null,
+                ...(error ? { error } : {}),
+              },
           ]),
         ),
       }));
@@ -421,12 +421,12 @@ export function DashboardOrders() {
       setSelectedOrder((current) =>
         current
           ? {
-              ...current,
-              status: "payment_review",
-              paymentStatus: "proof_submitted",
-              paymentProofContentType: replacementProof.type,
-              paymentProofFileName: replacementProof.name,
-            }
+            ...current,
+            status: "payment_review",
+            paymentStatus: "proof_submitted",
+            paymentProofContentType: replacementProof.type,
+            paymentProofFileName: replacementProof.name,
+          }
           : current,
       );
       setReplacementProof(null);
@@ -601,10 +601,10 @@ export function DashboardOrders() {
 
               const formattedDate = ord.createdAt
                 ? new Date(ord.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
                 : "Recent";
 
               const needsProof =
@@ -628,7 +628,10 @@ export function DashboardOrders() {
                       </div>
                       <div className="modern-game-meta">
                         <div className="modern-package-name-row">
-                          <h4 className="modern-package-name">{ord.packageName}</h4>
+                          <h4 className="modern-package-name">
+                            {ord.packageName}
+                            {(ord.quantity ?? 1) > 1 ? ` × ${ord.quantity}` : ""}
+                          </h4>
                           <span className="modern-game-name">{ord.gameName}</span>
                         </div>
                         <div className="modern-order-submeta">
@@ -875,14 +878,28 @@ export function DashboardOrders() {
 
                 <DialogTitle className="modern-modal-title">
                   {selectedOrder.packageName}
+                  {(selectedOrder.quantity ?? 1) > 1 &&
+                  !(Array.isArray(selectedOrder.items) && selectedOrder.items.length > 1)
+                    ? ` × ${selectedOrder.quantity}`
+                    : ""}
                 </DialogTitle>
+                {Array.isArray(selectedOrder.items) && selectedOrder.items.length > 1 && (
+                  <div className="admin-order-items-list" style={{ marginTop: "6px" }}>
+                    {selectedOrder.items.map((item, idx) => (
+                      <span key={idx} className="admin-order-item-chip">
+                        {item.packageName} × {item.quantity} (LKR{" "}
+                        {Number(item.pricePkr ?? 0).toLocaleString()})
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <DialogDescription className="modern-modal-subtitle">
                   Order placed on{" "}
                   {selectedOrder.createdAt
                     ? new Date(selectedOrder.createdAt).toLocaleString([], {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
                     : "recent date"}
                 </DialogDescription>
 
@@ -1002,9 +1019,9 @@ export function DashboardOrders() {
                   ).toLowerCase();
                   const rawNote = String(
                     nexauraStatuses[selectedOrder.orderId]?.note ||
-                      selectedOrder.nexauraNote ||
-                      selectedOrder.nexauraLastError ||
-                      "",
+                    selectedOrder.nexauraNote ||
+                    selectedOrder.nexauraLastError ||
+                    "",
                   );
                   const isInsufficient = /insufficient|balance|credit|402/i.test(rawNote);
                   const issueType =
@@ -1012,7 +1029,7 @@ export function DashboardOrders() {
                     (liveStatus === "completed"
                       ? null
                       : !selectedOrder.nexauraOrderId &&
-                          !nexauraStatuses[selectedOrder.orderId]?.providerOrderId
+                        !nexauraStatuses[selectedOrder.orderId]?.providerOrderId
                         ? isInsufficient
                           ? "stock_issue"
                           : "system_issue"
@@ -1107,7 +1124,7 @@ export function DashboardOrders() {
                           <span className="keyval-label">Provider reference</span>
                           <span className="keyval-value text-muted-foreground">
                             {selectedOrder.nexauraOrderId ||
-                            nexauraStatuses[selectedOrder.orderId]?.providerOrderId
+                              nexauraStatuses[selectedOrder.orderId]?.providerOrderId
                               ? `#${selectedOrder.nexauraOrderId || nexauraStatuses[selectedOrder.orderId]?.providerOrderId}`
                               : "Not confirmed"}
                           </span>

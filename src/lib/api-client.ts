@@ -137,6 +137,15 @@ export interface ApiOrder {
   gameName: string;
   productId: string;
   packageName: string;
+  quantity?: number;
+  items?: Array<{
+    productId: string;
+    packageName: string;
+    quantity: number;
+    unitLabel: string;
+    priceUsd: number;
+    pricePkr: number;
+  }>;
   amount: number;
   unitLabel: string;
   priceUsd: number;
@@ -270,10 +279,12 @@ export function fetchApiOrder(orderId: string): Promise<{ order: ApiOrder }> {
 
 export function createApiOrder(
   body: {
-    productId: string;
+    productId?: string;
     playerId: string;
     server: string;
     paymentMethod: string;
+    quantity?: number;
+    items?: Array<{ productId: string; quantity: number }>;
   },
   idempotencyKey: string,
 ): Promise<ApiCreateOrderResponse> {

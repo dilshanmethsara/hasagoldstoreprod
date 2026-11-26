@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  Diamond,
   Gamepad2,
   Heart,
   Info,
@@ -19,7 +18,7 @@ import { pageHead } from "@/lib/store-data";
 import { resolveArtwork, useGameAccounts, useGames } from "@/lib/firestore";
 import { useQuery } from "@tanstack/react-query";
 import { fetchApiCatalog } from "@/lib/api-client";
-import hero from "@/assets/diamond-world.jpg";
+import hero from "@/assets/gaming-hero-banner.jpg";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -64,10 +63,6 @@ function Index() {
     gameNames.length > 0
       ? gameNames.slice(0, 3).join(", ") + (gameNames.length > 3 ? " and more" : "")
       : "every game in the live catalog";
-  // Never claim "0 games" when the catalog could not be read.
-  const gameCountLabel = gameCount > 0 ? String(gameCount) : "Live";
-  const gamesWord = gameCount > 0 ? "Games" : "Catalog";
-  const gamesPill = gameCount > 0 ? `${gameCount} Games Active` : "Live Catalog";
   const supportedGamesTitle = gameCount > 0 ? `${gameCount} Supported Games` : "Live Catalog Games";
   return (
     <div className="container">
@@ -76,7 +71,7 @@ function Index() {
         <img
           className="hero-image"
           src={hero}
-          alt="Gaming diamonds and gold coins"
+          alt="Gaming esports hero banner"
           width={1536}
           height={864}
         />
@@ -85,51 +80,6 @@ function Index() {
         {/* Animated particle glow */}
         <span className="hero-glow-orb hero-glow-orb--gold" aria-hidden="true" />
         <span className="hero-glow-orb hero-glow-orb--blue" aria-hidden="true" />
-        <div className="hero-crystal-scene" aria-hidden="true">
-          <span className="hero-crystal-orbit hero-crystal-orbit--one" />
-          <span className="hero-crystal-orbit hero-crystal-orbit--two" />
-          {["large", "small", "tiny"].map((size) => (
-            <svg key={size} className={`hero-crystal hero-crystal--${size}`} viewBox="0 0 100 120">
-              <defs>
-                <linearGradient id={`hero-crystal-fill-${size}`} x1="0" y1="0" x2="1" y2="1">
-                  <stop stopColor="#f3fbff" />
-                  <stop offset=".34" stopColor="#81d8ff" />
-                  <stop offset=".72" stopColor="#388bf1" />
-                  <stop offset="1" stopColor="#1743a6" />
-                </linearGradient>
-              </defs>
-              <path d="M25 5h50l23 30-48 80L2 35 25 5Z" fill={`url(#hero-crystal-fill-${size})`} />
-              <path
-                d="m25 5 9 30h32l9-30M2 35h96M34 35l16 80 16-80M25 5l9 30 16-30 16 30 9-30"
-                fill="none"
-                stroke="rgb(255 255 255 / 75%)"
-                strokeWidth="2"
-              />
-              <path d="M25 5 2 35l32 0L25 5Z" fill="rgb(255 255 255 / 28%)" />
-            </svg>
-          ))}
-          <span className="hero-crystal-spark hero-crystal-spark--one">✦</span>
-          <span className="hero-crystal-spark hero-crystal-spark--two">✧</span>
-          <span className="hero-crystal-spark hero-crystal-spark--three">✦</span>
-          {["one", "two", "three"].map((coin) => (
-            <span key={coin} className={`hero-gold-coin hero-gold-coin--${coin}`}>
-              <span>H</span>
-            </span>
-          ))}
-        </div>
-
-        {/* Live pill – top-right */}
-        <span className="hero-live-tag">
-          <span className="hero-live-dot" aria-hidden="true" />
-          Live catalog
-        </span>
-
-        {/* Floating game badges */}
-        {games.slice(0, 3).map((game) => (
-          <span key={game.id} className="hero-badge hero-badge--ff" aria-hidden="true">
-            {game.icon === "diamond" ? <Diamond size={12} /> : <Zap size={12} />} {game.name}
-          </span>
-        ))}
 
         <div className="hero-content">
           {/* Eyebrow pill */}
@@ -150,15 +100,10 @@ function Index() {
             <span className="hero-title-accent">More possibilities.</span>
           </h1>
 
-          <p>Direct game top-ups for {gameList}.</p>
+          <p>Instant, verified game top-ups and premium accounts — delivered straight to your Player ID.</p>
 
           {/* Trust stats strip */}
           <div className="hero-stats">
-            <span className="hero-stat">
-              <Gamepad2 size={14} />
-              <strong>{gameCountLabel}</strong> {gamesWord}
-            </span>
-            <span className="hero-stat-sep" aria-hidden="true" />
             <span className="hero-stat">
               <ShieldCheck size={14} />
               Player&nbsp;ID&nbsp;only
@@ -196,24 +141,13 @@ function Index() {
         <img
           className="hero-mobile-bg-image"
           src={hero}
-          alt="Gaming diamonds and gold coins"
+          alt="Gaming esports hero banner"
           width={800}
           height={600}
         />
         <div className="hero-mobile-overlay" aria-hidden="true" />
 
         <div className="hero-mobile-inner">
-          {/* Top header row inside hero */}
-          <div className="hero-mobile-top">
-            <span className="hero-mobile-chip">
-              <span className="hero-mobile-dot" aria-hidden="true" />
-              Live catalog
-            </span>
-            <span className="hero-mobile-games-pill">
-              <Gamepad2 size={12} /> {gamesPill}
-            </span>
-          </div>
-
           <div className="hero-mobile-badge-kicker">
             <Sparkles size={11} /> HASA GOLD STORE
           </div>
@@ -226,17 +160,8 @@ function Index() {
           </h1>
 
           <p className="hero-mobile-sub">
-            Browse live game top-ups and follow payment review and order status updates.
+            Instant, verified game top-ups and premium accounts — delivered straight to your Player ID.
           </p>
-
-          {/* Quick game chips bar */}
-          <div className="hero-mobile-game-chips">
-            {games.slice(0, 3).map((game) => (
-              <span key={game.id} className="hero-mobile-game-tag">
-                {game.icon === "diamond" ? <Diamond size={11} /> : <Zap size={11} />} {game.name}
-              </span>
-            ))}
-          </div>
 
           {/* Primary & Secondary Action CTAs side-by-side or stacked cleanly */}
           <div className="hero-mobile-actions">

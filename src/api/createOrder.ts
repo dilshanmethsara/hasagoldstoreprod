@@ -1,4 +1,4 @@
-﻿import { createServerFn } from "@tanstack/react-start";
+import { createServerFn } from "@tanstack/react-start";
 import type { OrderStatus, PaymentMethod, PaymentStatus } from "@/lib/firestore-schema";
 
 const API_BASE_URL = (
@@ -45,6 +45,7 @@ export interface CreateOrderInput {
   playerId: string;
   server: string;
   paymentMethod: PaymentMethod;
+  quantity?: number;
 }
 
 export interface CreatedOrder {
@@ -54,6 +55,7 @@ export interface CreatedOrder {
   gameSlug: string;
   gameName: string;
   packageName: string;
+  quantity: number;
   amount: number;
   unitLabel: string;
   priceUsd: number;

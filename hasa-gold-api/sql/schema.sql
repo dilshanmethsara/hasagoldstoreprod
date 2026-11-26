@@ -155,6 +155,8 @@ CREATE TABLE IF NOT EXISTS orders (
   nexaura_last_error    text,                  -- FieldValue.delete() -> NULL
   nexaura_internal_error text,
   package_name          text NOT NULL,
+  quantity              integer NOT NULL DEFAULT 1 CHECK (quantity >= 1 AND quantity <= 20),
+  items                 jsonb NOT NULL DEFAULT '[]',
   amount                numeric(18,2) NOT NULL,
   unit_label            text NOT NULL,
   price_usd             numeric(18,2) NOT NULL,

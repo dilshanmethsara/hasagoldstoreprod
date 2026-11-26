@@ -155,6 +155,8 @@ export function mapOrder(row) {
     nexauraLastError: row.nexaura_last_error ?? undefined,
     nexauraInternalError: row.nexaura_internal_error ?? undefined,
     packageName: row.package_name,
+    quantity: toNum(row.quantity) ?? 1,
+    items: Array.isArray(row.items) ? row.items : [],
     amount: toNum(row.amount) ?? 0,
     unitLabel: row.unit_label,
     priceUsd: toNum(row.price_usd) ?? 0,

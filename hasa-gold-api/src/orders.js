@@ -7,7 +7,7 @@ import {
   createIdempotencyDocumentId,
   createRequestFingerprint,
   parseBody,
-  validateCatalogProduct,
+  validateCatalogOrderItems,
 } from "./validation.js";
 import { mapOrder, mapProduct, mapGame, mapStoreSettings, toNum } from "./serialize.js";
 import { submitFreeFireTopup } from "./topups.js";
@@ -85,14 +85,45 @@ export function createOrderHandler() {
     let nexauraProductId;
 
     await db.transaction(async (tx) => {
-      const productRes = await tx.query("SELECT * FROM products WHERE id = $1", [data.productId]);
-      const product = productRes.rows[0] ? mapProduct(productRes.rows[0]) : null;
-      const gameSlug = product?.gameSlug;
-      const gameRes = gameSlug
-        ? await tx.query("SELECT * FROM games WHERE slug = $1", [gameSlug])
-        : { rows: [] };
-      const game = gameRes.rows[0] ? mapGame(gameRes.rows[0]) : null;
-      catalog = validateCatalogProduct(data.productId, product, game, data.playerId, data.server);
+      const requestedItems =
+        Array.isArray(data.items) && data.items.length > 0
+          ? data.items
+          : [{ productId: data.productId, quantity: data.quantity }];
+      const uniqueProductIds = [...new Set(requestedItems.map((i) => i.productId))];
+      const productRes = await tx.query("SELECT * FROM products WHERE id = ANY($1)", [
+        uniqueProductIds,
+      ]);
+      const productsById = new Map(
+        productRes.rows.map((r) => {
+          const mapped = mapProduct(r);
+          return [mapped.id, mapped];
+        }),
+      );
+      const uniqueGameSlugs = [
+        ...new Set(
+          [...productsById.values()]
+            .map((p) => p.gameSlug)
+            .filter((s) => typeof s === "string" && s.length > 0),
+        ),
+      ];
+      const gameRes =
+        uniqueGameSlugs.length > 0
+          ? await tx.query("SELECT * FROM games WHERE slug = ANY($1)", [uniqueGameSlugs])
+          : { rows: [] };
+      const gamesBySlug = new Map(
+        gameRes.rows.map((r) => {
+          const mapped = mapGame(r);
+          return [mapped.slug, mapped];
+        }),
+      );
+
+      catalog = validateCatalogOrderItems(
+        requestedItems,
+        productsById,
+        gamesBySlug,
+        data.playerId,
+        data.server,
+      );
 
       const scopedGames = Array.isArray(paymentMethodConfig.games)
         ? paymentMethodConfig.games.filter(
@@ -107,9 +138,16 @@ export function createOrderHandler() {
         );
       }
 
+      const missingNexauraItem = catalog.items.find(
+        (item) =>
+          catalog.gameSlug === "free-fire" &&
+          (typeof item.nexauraProductId !== "string" || !item.nexauraProductId.trim()),
+      );
       nexauraProductId =
-        typeof catalog.nexauraProductId === "string" ? catalog.nexauraProductId.trim() : "";
-      if (catalog.gameSlug === "free-fire" && !nexauraProductId) {
+        typeof catalog.items[0]?.nexauraProductId === "string"
+          ? catalog.items[0].nexauraProductId.trim()
+          : "";
+      if (missingNexauraItem) {
         throw new ApiError(
           409,
           "This Free Fire package is not configured for automatic top-up.",
@@ -200,7 +238,7 @@ export function createOrderHandler() {
 
       // Generate a unique order id (retry on the astronomically unlikely PK collision).
       let candidate = genOrderId();
-      for (;;) {
+      for (; ;) {
         const clash = await tx.query("SELECT 1 FROM orders WHERE order_id = $1", [candidate]);
         if (clash.rows.length === 0) break;
         candidate = genOrderId();
@@ -210,10 +248,10 @@ export function createOrderHandler() {
       await tx.query(
         `INSERT INTO orders
            (order_id, customer_uid, customer_email, game_slug, game_name, product_id,
-            nexaura_product_id, package_name, amount, unit_label, price_usd, price_pkr,
+            nexaura_product_id, package_name, quantity, items, amount, unit_label, price_usd, price_pkr,
             currency, player_id, player_name, player_name_lookup_status, player_region,
             player_name_source, server, payment_method, payment_recipient, status, payment_status)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25)`,
         [
           orderId,
           uid,
@@ -223,6 +261,8 @@ export function createOrderHandler() {
           catalog.productId,
           catalog.gameSlug === "free-fire" ? nexauraProductId : null,
           catalog.packageName,
+          catalog.quantity,
+          JSON.stringify(catalog.items),
           catalog.amount,
           catalog.unitLabel,
           catalog.priceUsd,

@@ -11,6 +11,10 @@ import {
   Loader2,
   Gem,
   Zap,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -94,7 +98,8 @@ export function GameTopUpOrder({
   const supportsPlayerLookup = isFreeFire || isBloodStrike;
 
   const [helpOpen, setHelpOpen] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [cartByProduct, setCartByProduct] = useState<Record<string, number>>({});
+  const [cartInitializedForGame, setCartInitializedForGame] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState("wallet");
   // Warning popup shown when a customer picks a method that has a banner enabled.
   const [warningOpen, setWarningOpen] = useState(false);
@@ -107,10 +112,64 @@ export function GameTopUpOrder({
     error: paymentMethodsError,
   } = usePaymentMethods();
 
-  // Packages now come from Firestore (`products`). Default to the "popular"
-  // tier (index 2) like the original UI, then the first available package.
-  const selectedProduct =
-    products?.find((p) => p.id === selectedProductId) ?? products?.[2] ?? products?.[0];
+  // Pre-select the default popular tier once when products load for a game,
+  // while letting users toggle multiple packages in/out of their cart freely.
+  useEffect(() => {
+    if (products && products.length > 0 && cartInitializedForGame !== game.id) {
+      const defaultProd = products[2] ?? products[0];
+      if (defaultProd) {
+        setCartByProduct({ [defaultProd.id]: 1 });
+      }
+      setCartInitializedForGame(game.id);
+    }
+  }, [products, game.id, cartInitializedForGame]);
+
+  const cartEntries = (products ?? [])
+    .filter((p) => (cartByProduct[p.id] ?? 0) > 0)
+    .map((p) => ({
+      product: p,
+      quantity: Math.max(1, Math.min(20, cartByProduct[p.id] ?? 1)),
+    }));
+  const totalCartUnits = cartEntries.reduce((sum, entry) => sum + entry.quantity, 0);
+  const totalPricePkr = cartEntries.reduce(
+    (sum, entry) => sum + entry.product.pricePkr * entry.quantity,
+    0,
+  );
+
+  function toggleProductInCart(productId: string) {
+    setCartByProduct((prev) => {
+      const next = { ...prev };
+      if ((next[productId] ?? 0) > 0) {
+        delete next[productId];
+      } else {
+        next[productId] = 1;
+      }
+      return next;
+    });
+  }
+
+  function updateCartQuantity(productId: string, delta: number) {
+    setCartByProduct((prev) => {
+      const current = prev[productId] ?? 0;
+      const nextQty = current + delta;
+      const next = { ...prev };
+      if (nextQty <= 0) {
+        delete next[productId];
+      } else {
+        next[productId] = Math.min(20, nextQty);
+      }
+      return next;
+    });
+  }
+
+  function removeFromCart(productId: string) {
+    setCartByProduct((prev) => {
+      const next = { ...prev };
+      delete next[productId];
+      return next;
+    });
+  }
+
   const defaultCategory =
     game.id === "blood-strike" ? "gold" : game.id === "pubg-mobile" ? "uc" : "diamonds";
   const gameCategories = getCategoriesForGame(game.id);
@@ -121,14 +180,15 @@ export function GameTopUpOrder({
         products?.filter((product) => (product.category ?? defaultCategory) === category.id) ?? [],
     }))
     .filter((category) => category.products.length > 0);
-  const pricePkrLabel = selectedProduct ? `Rs. ${selectedProduct.pricePkr.toLocaleString()}` : "—";
+  const pricePkrLabel = cartEntries.length > 0 ? `Rs. ${totalPricePkr.toLocaleString()}` : "—";
 
   useEffect(() => {
     lookupAttempt.current += 1;
     setPlayerId("");
     setValidatedPlayerId(null);
     setFreeFireLookup({ status: "idle" });
-    setSelectedProductId(null);
+    setCartByProduct({});
+    setCartInitializedForGame(null);
     setServer(servers[0] ?? "");
   }, [game.id, servers]);
 
@@ -237,9 +297,9 @@ export function GameTopUpOrder({
       toast.error("No payment method is currently available.");
       return;
     }
-    if (!selectedProduct) {
-      toast.error("Select a package", {
-        description: "Choose a top-up package to continue.",
+    if (cartEntries.length === 0) {
+      toast.error("Your cart is empty", {
+        description: "Select at least one top-up package to continue.",
       });
       return;
     }
@@ -259,11 +319,16 @@ export function GameTopUpOrder({
       toast.error("Verify your Blood Strike Player ID first.");
       return;
     }
+    const itemsParam = cartEntries
+      .map((entry) => `${entry.product.id}:${entry.quantity}`)
+      .join(",");
     navigate({
       to: "/checkout",
       search: {
         game: game.id,
-        productId: selectedProduct.id,
+        productId: cartEntries[0].product.id,
+        qty: cartEntries[0].quantity,
+        items: itemsParam,
         uid: trimmed,
         server,
         method: selectedPayment.id,
@@ -350,11 +415,9 @@ export function GameTopUpOrder({
             <div className="player-id-section">
               <div className="player-id-input-wrapper">
                 <div
-                  className={`id-input-group${
-                    freeFireLookup.status === "loading" ? " is-loading" : ""
-                  }${freeFireLookup.status === "error" ? " is-error" : ""}${
-                    freeFireLookup.status === "verified" ? " is-verified" : ""
-                  }`}
+                  className={`id-input-group${freeFireLookup.status === "loading" ? " is-loading" : ""
+                    }${freeFireLookup.status === "error" ? " is-error" : ""}${freeFireLookup.status === "verified" ? " is-verified" : ""
+                    }`}
                 >
                   <span className="id-icon-prefix">
                     {freeFireLookup.status === "loading" ? (
@@ -555,7 +618,8 @@ export function GameTopUpOrder({
                       </header>
                       <div className="topup-package-grid">
                         {category.products.map((product) => {
-                          const isSelected = selectedProduct?.id === product.id;
+                          const cardQty = cartByProduct[product.id] ?? 0;
+                          const isSelected = cardQty > 0;
                           const hasCustomImage = Boolean(product.imageUrl?.trim());
                           const isWeeklyMembership =
                             game.id === "free-fire" &&
@@ -580,11 +644,18 @@ export function GameTopUpOrder({
                             isMonthlyMembership ||
                             isDiamondPackage;
                           return (
-                            <button
+                            <div
                               key={product.id}
-                              type="button"
+                              role="button"
+                              tabIndex={0}
                               className={`topup-package-card ${isSelected ? "is-selected" : ""}`}
-                              onClick={() => setSelectedProductId(product.id)}
+                              onClick={() => toggleProductInCart(product.id)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  toggleProductInCart(product.id);
+                                }
+                              }}
                               aria-pressed={isSelected}
                             >
                               <span className="package-card-media">
@@ -636,10 +707,37 @@ export function GameTopUpOrder({
                               </span>
                               <span className="package-price-row">
                                 <span className="package-price-main">
-                                  Rs. {product.pricePkr.toLocaleString()}
+                                  Rs. {(product.pricePkr * Math.max(1, cardQty)).toLocaleString()}
+                                </span>
+                                <span
+                                  className="package-card-qty"
+                                  role="group"
+                                  aria-label={`Quantity for ${product.name}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  onKeyDown={(e) => e.stopPropagation()}
+                                >
+                                  <button
+                                    type="button"
+                                    className="package-qty-btn"
+                                    onClick={() => updateCartQuantity(product.id, -1)}
+                                    disabled={cardQty <= 0}
+                                    aria-label="Decrease package quantity"
+                                  >
+                                    <Minus size={11} />
+                                  </button>
+                                  <span className="package-qty-val">{cardQty}</span>
+                                  <button
+                                    type="button"
+                                    className="package-qty-btn"
+                                    onClick={() => updateCartQuantity(product.id, 1)}
+                                    disabled={cardQty >= 20}
+                                    aria-label="Increase package quantity"
+                                  >
+                                    <Plus size={11} />
+                                  </button>
                                 </span>
                               </span>
-                            </button>
+                            </div>
                           );
                         })}
                       </div>
@@ -698,9 +796,8 @@ export function GameTopUpOrder({
                           <div className="payment-sub">{method.sub}</div>
                           {method.id !== "wallet" && (
                             <div
-                              className={`payment-receipt-hint ${
-                                methodRequiresProof(method) ? "is-required" : "is-not-required"
-                              }`}
+                              className={`payment-receipt-hint ${methodRequiresProof(method) ? "is-required" : "is-not-required"
+                                }`}
                             >
                               {methodRequiresProof(method)
                                 ? "Receipt required"
@@ -747,8 +844,14 @@ export function GameTopUpOrder({
         <aside className="topup-summary-sidebar">
           <div className="order-summary-card">
             <div className="summary-header">
-              <h3>Order summary</h3>
-              <p>Review details before checkout</p>
+              <div className="summary-header-row">
+                <h3>Your Cart</h3>
+                <span className="summary-cart-badge">
+                  <ShoppingCart size={12} /> {totalCartUnits}{" "}
+                  {totalCartUnits === 1 ? "item" : "items"}
+                </span>
+              </div>
+              <p>Select multiple packages &amp; quantities</p>
             </div>
 
             <div className="summary-items-list">
@@ -767,18 +870,66 @@ export function GameTopUpOrder({
                 <span className="summary-row-val">{server}</span>
               </div>
               <div className="summary-row">
-                <span className="summary-row-label">Package</span>
-                <span className="summary-row-val">
-                  {selectedProduct
-                    ? selectedProduct.name ||
-                      `${selectedProduct.amount.toLocaleString()} ${selectedProduct.unitLabel || game.currency}`
-                    : "—"}
-                </span>
-              </div>
-              <div className="summary-row">
                 <span className="summary-row-label">Payment</span>
                 <span className="summary-row-val">{selectedPayment?.name ?? "Unavailable"}</span>
               </div>
+            </div>
+
+            <div className="summary-cart-list">
+              {cartEntries.length === 0 ? (
+                <p className="summary-cart-empty">
+                  Tap any package card on the left to add it to your cart.
+                </p>
+              ) : (
+                cartEntries.map(({ product, quantity }) => (
+                  <div key={product.id} className="summary-cart-item">
+                    <div className="summary-cart-item-info">
+                      <span className="summary-cart-item-name">
+                        {product.name ||
+                          `${product.amount.toLocaleString()} ${product.unitLabel || game.currency}`}
+                      </span>
+                      <span className="summary-cart-item-price">
+                        Rs. {(product.pricePkr * quantity).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="summary-cart-item-actions">
+                      <div
+                        className="qty-stepper"
+                        role="group"
+                        aria-label={`Quantity for ${product.name}`}
+                      >
+                        <button
+                          type="button"
+                          className="qty-stepper-btn"
+                          onClick={() => updateCartQuantity(product.id, -1)}
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus size={12} />
+                        </button>
+                        <span className="qty-stepper-val">{quantity}</span>
+                        <button
+                          type="button"
+                          className="qty-stepper-btn"
+                          onClick={() => updateCartQuantity(product.id, 1)}
+                          disabled={quantity >= 20}
+                          aria-label="Increase quantity"
+                        >
+                          <Plus size={12} />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className="summary-cart-remove"
+                        onClick={() => removeFromCart(product.id)}
+                        aria-label={`Remove ${product.name}`}
+                        title="Remove"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
 
             <div className="summary-total-divider">

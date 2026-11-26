@@ -106,9 +106,24 @@ export async function submitFreeFireTopup(orderId) {
     [orderId],
   );
 
+  const orderItems = Array.isArray(order.items) ? order.items : [];
+  const nexauraItems =
+    orderItems.length > 0
+      ? orderItems
+          .filter((i) => typeof i?.nexauraProductId === "string" && i.nexauraProductId.trim())
+          .map((i) => ({
+            product_id: i.nexauraProductId.trim(),
+            quantity: Math.max(1, Math.min(20, Number.parseInt(i.quantity, 10) || 1)),
+          }))
+      : [
+          {
+            product_id: order.nexaura_product_id.trim(),
+            quantity: Math.max(1, Math.min(20, Number.parseInt(order.quantity, 10) || 1)),
+          },
+        ];
   const submitBody = JSON.stringify({
     player_uid: order.player_id,
-    items: [{ product_id: order.nexaura_product_id.trim(), quantity: 1 }],
+    items: nexauraItems,
     reference: orderId,
   });
 

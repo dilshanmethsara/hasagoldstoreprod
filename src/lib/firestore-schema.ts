@@ -152,6 +152,20 @@ export interface UserDoc {
   updatedAt: number | null;
 }
 
+export interface OrderItem {
+  productId: string;
+  nexauraProductId?: string;
+  packageName: string;
+  quantity: number;
+  unitAmount?: number;
+  amount?: number;
+  unitLabel: string;
+  unitPriceUsd?: number;
+  unitPricePkr?: number;
+  priceUsd: number;
+  pricePkr: number;
+}
+
 export interface OrderDoc {
   orderId: string;
   customerUid: string;
@@ -165,6 +179,8 @@ export interface OrderDoc {
   nexauraNote?: string | null;
   nexauraLastError?: string;
   packageName: string;
+  quantity?: number;
+  items?: OrderItem[];
   amount: number;
   unitLabel: string;
   priceUsd: number;

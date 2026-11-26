@@ -2774,6 +2774,11 @@ function AdminOrdersPage() {
                         <div className="admin-record-headline">
                           <p className="admin-record-title">
                             {String(order["packageName"] ?? "Top-up order")}
+                            {Number(order["quantity"] ?? 1) > 1 && (
+                              <span className="admin-qty-badge">
+                                × {Number(order["quantity"])}
+                              </span>
+                            )}
                           </p>
                           {failureKind && (
                             <span className={`admin-status-pill ${failureTone}`}>
@@ -2781,10 +2786,30 @@ function AdminOrdersPage() {
                             </span>
                           )}
                         </div>
+                        {Array.isArray(order["items"]) && order["items"].length > 1 && (
+                          <div className="admin-order-items-list">
+                            {(
+                              order["items"] as Array<{
+                                packageName?: string;
+                                quantity?: number;
+                                pricePkr?: number;
+                              }>
+                            ).map((item, idx) => (
+                              <span key={idx} className="admin-order-item-chip">
+                                {item.packageName ?? "Package"} × {item.quantity ?? 1} (LKR{" "}
+                                {Number(item.pricePkr ?? 0).toLocaleString()})
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         <div className="admin-order-facts">
                           <div className="admin-order-fact admin-order-fact-id">
                             <span>Order number</span>
                             <code>{order.id}</code>
+                          </div>
+                          <div className="admin-order-fact">
+                            <span>Quantity</span>
+                            <strong>× {Math.max(1, Number(order["quantity"] ?? 1))}</strong>
                           </div>
                           <div className="admin-order-fact">
                             <span>Customer</span>
@@ -3118,6 +3143,9 @@ export function AdminTopupFailures() {
                     <div className="admin-record-headline">
                       <p className="admin-record-title">
                         {String(order["packageName"] ?? "Top-up order")}
+                        {Number(order["quantity"] ?? 1) > 1 && (
+                          <span className="admin-qty-badge">× {Number(order["quantity"])}</span>
+                        )}
                       </p>
                       <span className={`admin-status-pill ${tone}`}>
                         <i /> {nexauraFailureLabel(kind)}
