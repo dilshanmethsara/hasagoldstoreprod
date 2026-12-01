@@ -27,6 +27,7 @@ import { WalletProvider } from "@/components/wallet-context";
 import { Toaster } from "@/components/ui/sonner";
 import { fetchStoreSettings } from "@/lib/firestore";
 import { MaintenanceScreen } from "@/components/maintenance-screen";
+import { ChristmasEffects } from "@/components/christmas-effects";
 import { useAdminSession } from "@/lib/admin-session";
 
 function NotFoundComponent() {
@@ -250,6 +251,7 @@ function WalletBridge({ admin }: { admin: boolean }) {
             <Outlet />
           ) : (
             <>
+              <ChristmasEffects />
               <StoreHeader />
               <main id="main-content">
                 <Outlet />

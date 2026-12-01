@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
   Package,
+  Snowflake,
   Zap,
   Trophy,
 } from "lucide-react";
@@ -67,7 +68,7 @@ function Index() {
   return (
     <div className="container">
       {/* ── Desktop Cinematic Hero (>640 px) ─────────────────────────── */}
-      <section className="hero">
+      <section className="hero xmas-hero">
         <img
           className="hero-image"
           src={hero}
@@ -80,6 +81,13 @@ function Index() {
         {/* Animated particle glow */}
         <span className="hero-glow-orb hero-glow-orb--gold" aria-hidden="true" />
         <span className="hero-glow-orb hero-glow-orb--blue" aria-hidden="true" />
+        {/* Seasonal Christmas accents */}
+        <span className="xmas-hero-aurora" aria-hidden="true" />
+        <span className="xmas-hero-stars" aria-hidden="true" />
+        <span className="xmas-hero-badge">
+          <Snowflake size={12} aria-hidden="true" />
+          Merry Christmas
+        </span>
 
         <div className="hero-content">
           {/* Eyebrow pill */}
@@ -161,6 +169,9 @@ function Index() {
               More play.{" "}
               <span className="hero-mobile-title-accent">More possibilities.</span>
             </h1>
+            <span className="xmas-mobile-greeting">
+              <Snowflake size={11} aria-hidden="true" /> Merry Christmas
+            </span>
           </div>
         </div>
 
